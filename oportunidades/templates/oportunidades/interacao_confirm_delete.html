@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Excluir Interação</h2>
+
+<p>Tem certeza que deseja excluir esta interação?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Sim, excluir</button>
+    <a class="btn btn-outline-secondary" href="javascript:history.back()">Cancelar</a>
+</form>
+
+{% endblock %}

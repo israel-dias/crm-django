@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Agenda de Follow-ups</h1>
+
+<ul>
+    {% for f in followups %}
+        <li>
+        {{ f.agendado_para|date:"d/m/Y H:i" }} —
+        {{ f.get_status_display }} —
+        <a href="{% url 'oportunidade_detail' f.oportunidade.pk %}">
+            Oportunidade #{{ f.oportunidade.pk }} ({{ f.oportunidade.contato.nome }})
+        </a>
+        </li>
+    {% empty %}
+        <li>Nenhum follow-up para hoje.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

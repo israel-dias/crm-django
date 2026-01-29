@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Oportunidades</h1>
+
+<p>
+    <a href="{% url 'oportunidade_create' %}">+ Nova Oportunidade</a> |
+    <a href="{% url 'oportunidade_funnel' %}">Ver Funil</a> |
+    <a href="{% url 'followup_hoje' %}">Agenda</a>
+</p>
+
+<table border="1" cellpadding="6">
+    <thead>
+        <tr>
+        <th>ID</th>
+        <th>Contato</th>
+        <th>Etapa</th>
+        <th>Status</th>
+        <th>Responsável</th>
+        <th>Valor</th>
+        <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in oportunidades %}
+        <tr>
+            <td>#{{ o.pk }}</td>
+            <td>{{ o.contato.nome }}{% if o.contato.empresa %} - {{ o.contato.empresa }}{% endif %}</td>
+            <td>{{ o.get_stage_display }}</td>
+            <td>{{ o.get_status_display }}</td>
+            <td>{{ o.responsavel }}</td>
+            <td>R$ {{ o.valor_estimado }}</td>
+            <td>
+            <a href="{% url 'oportunidade_detail' o.pk %}">Abrir</a> |
+            <a href="{% url 'oportunidade_update' o.pk %}">Editar</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">Nenhuma oportunidade cadastrada.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

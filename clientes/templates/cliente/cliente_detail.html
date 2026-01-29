@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalhes do Cliente{% endblock %}
+
+{% block content %}
+
+<!-- ================= DADOS DO CLIENTE ================= -->
+<div class="mb-4">
+    <h2>{{ cliente.nome }}</h2>
+    <p class="text-muted">
+        {{ cliente.email }} |
+        {{ cliente.telefone }} |
+        {{ cliente.empresa }}
+    </p>
+</div>
+
+<!-- ================= INTERAÇÕES ================= -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Interações</strong>
+
+        <a href="{% url 'interacao_create' cliente.pk %}" class="btn btn-sm btn-primary">
+            + Nova Interação
+        </a>
+    </div>
+
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Descrição</th>
+                    <th>Usuário</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for interacao in interacoes %}
+                <tr>
+                    <td>{{ interacao.criado_em|date:"d/m/Y H:i" }}</td>
+                    <td>{{ interacao.get_tipo_display }}</td>
+                    <td>{{ interacao.descricao }}</td>
+                    <td>{{ interacao.usuario }}</td>
+                    <td>
+                        <a href="{% url 'interacao_update' interacao.pk %}" class="btn btn-sm btn-warning">
+                            Editar
+                        </a>
+                        <a href="{% url 'interacao_delete' interacao.pk %}" class="btn btn-sm btn-danger">
+                            Excluir
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        Nenhuma interação registrada.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if cliente.contato %}
+    <p>
+        <strong>Contato:</strong>
+        <a href="{% url 'contato_detail' cliente.contato.pk %}">
+        {{ cliente.contato.nome }}
+        </a>
+    </p>
+
+    <h4 class="mt-3">Oportunidades desse contato</h4>
+    <ul>
+        {% for o in cliente.contato.oportunidades.all %}
+        <li>
+            <a href="{% url 'oportunidade_detail' o.pk %}">
+            Oportunidade #{{ o.pk }} - {{ o.get_stage_display }} - R$ {{ o.valor_estimado }}
+            </a>
+        </li>
+        {% empty %}
+        <li class="text-muted">Sem oportunidades.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+
+
+<div class="d-flex gap-2 mb-3">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'cliente_list' %}">Voltar</a>
+</div>
+
+
+{% endblock %}

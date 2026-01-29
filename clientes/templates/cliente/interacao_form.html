@@ -1,0 +1,36 @@
+<!--Função:
+
+registrar ligação, e-mail, reunião etc.
+sempre vinculado a um cliente-->
+{% extends 'base.html' %}
+
+{% block title %}Nova Interação{% endblock %}
+
+{% block content %}
+
+
+<h2>Nova Interação</h2>
+
+<form method="post" class="mt-3">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label class="form-label">Tipo</label>
+        {{ form.tipo }}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Descrição</label>
+        {{ form.descricao }}
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Salvar
+    </button>
+
+    <a href="{% url 'cliente_detail' view.kwargs.pk %}" class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>
+
+{% endblock %}

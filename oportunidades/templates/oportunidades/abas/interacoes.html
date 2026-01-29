@@ -1,0 +1,76 @@
+{% extends "oportunidades/oportunidade_detail.html" %}
+{% load static %}
+
+{% block aba_conteudo %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="m-0">Interações</h5>
+
+    <!-- botão modal -->
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalInteracao">
+        + Nova Interação
+    </button>
+</div>
+
+<!-- lista (JS vai inserir aqui sem recarregar) -->
+<ul class="list-group" id="interacaoList">
+    {% for i in interacoes %}
+        <li class="list-group-item">
+        <div class="d-flex justify-content-between">
+            <div>
+            <strong>{{ i.criado_em|date:"d/m/Y H:i" }}</strong> —
+            {{ i.get_tipo_display }} —
+            <span class="text-muted">{{ i.usuario }}</span>
+            </div>
+        </div>
+
+        <div class="mt-2">{{ i.descricao }}</div>
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">Nenhuma interação registrada.</li>
+    {% endfor %}
+</ul>
+
+<!-- MODAL -->
+<div class="modal fade" id="modalInteracao" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Nova Interação</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+            <form id="interacaoForm">
+            <div class="mb-3">
+                <label class="form-label">Tipo</label>
+                <select class="form-select" name="tipo" required>
+                <option value="">Selecione...</option>
+                <option value="mensagem">Mensagem</option>
+                <option value="ligacao">Ligação</option>
+                <option value="email">E-mail</option>
+                <option value="reuniao">Reunião</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Descrição</label>
+                <textarea class="form-control" name="descricao" rows="4" required></textarea>
+            </div>
+            </form>
+
+            <div id="interacaoFormError" class="text-danger small d-none"></div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btnSalvarInteracao">Salvar</button>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- JS externo -->
+<script src="{% static 'oportunidades/js/interacao_modal.js' %}"></script>
+
+{% endblock %}

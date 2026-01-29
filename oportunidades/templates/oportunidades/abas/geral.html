@@ -1,0 +1,12 @@
+{% extends "oportunidades/oportunidade_detail.html" %}
+
+{% block aba_conteudo %}
+<h5>Resumo</h5>
+
+<p><strong>Contato:</strong> {{ oportunidade.contato.nome }}</p>
+<p><strong>Empresa:</strong> {{ oportunidade.contato.empresa|default:"-" }}</p>
+<p><strong>Etapa:</strong> {{ oportunidade.get_stage_display }}</p>
+<p><strong>Status:</strong> {{ oportunidade.get_status_display }}</p>
+<p><strong>Valor estimado:</strong> R$ {{ oportunidade.valor_estimado }}</p>
+
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Detalhe do Contato</h1>
+
+<p><strong>Nome:</strong> {{ contato.nome }}</p>
+<p><strong>Email:</strong> {{ contato.email|default:"-" }}</p>
+<p><strong>Telefone:</strong> {{ contato.telefone|default:"-" }}</p>
+<p><strong>Empresa:</strong> {{ contato.empresa|default:"-" }}</p>
+
+<div class="d-flex gap-2 mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'contato_update' contato.pk %}">Editar</a>
+    <a class="btn btn-sm btn-primary" href="{% url 'oportunidade_create' %}?contato={{ contato.pk }}">+ Nova Oportunidade</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'contato_list' %}">Voltar</a>
+</div>
+
+<hr>
+
+<h2>Oportunidades deste contato</h2>
+<ul>
+    {% for o in contato.oportunidades.all %}
+        <li>
+        <a href="{% url 'oportunidade_detail' o.pk %}">
+            #{{ o.pk }} - {{ o.get_stage_display }} - R$ {{ o.valor_estimado }}
+        </a>
+        </li>
+    {% empty %}
+        <li>Sem oportunidades ainda.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

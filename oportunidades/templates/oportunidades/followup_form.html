@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-3">Novo Follow-up</h2>
+
+<form method="post" class="card p-3">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        {{ form.tipo.label_tag }}
+        {{ form.tipo }}
+        {% if form.tipo.errors %}<div class="text-danger">{{ form.tipo.errors }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+        {{ form.agendado_para.label_tag }}
+        {{ form.agendado_para }}
+        {% if form.agendado_para.help_text %}
+        <div class="form-text">{{ form.agendado_para.help_text }}</div>
+        {% endif %}
+        {% if form.agendado_para.errors %}
+        <div class="text-danger">{{ form.agendado_para.errors }}</div>
+        {% endif %}
+    </div>
+
+    <div class="mb-3">
+        {{ form.notas.label_tag }}
+        {{ form.notas }}
+        {% if form.notas.errors %}<div class="text-danger">{{ form.notas.errors }}</div>{% endif %}
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-outline-secondary" href="javascript:history.back()">Voltar</a>
+    </div>
+</form>
+
+{% endblock %}

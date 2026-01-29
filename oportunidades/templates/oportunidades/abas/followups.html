@@ -1,0 +1,70 @@
+{% extends "oportunidades/oportunidade_detail.html" %}
+{% load static %}
+
+{% block aba_conteudo %}
+<div class="d-flex justify-content-between mb-2">
+    <h5>Follow-ups</h5>
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalFollowup">
+    + Novo Follow-up
+    </button>
+</div>
+
+<ul class="list-group" id="followupList">
+    {% for f in followups %}
+        <li class="list-group-item">
+        {{ f.agendado_para|date:"d/m/Y H:i" }} –
+        {{ f.get_status_display }}
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">Nenhum follow-up.</li>
+    {% endfor %}
+</ul>
+
+
+<div class="modal fade" id="modalFollowup" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Novo Follow-up</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+            <form id="followupForm">
+            <div class="mb-3">
+                <label class="form-label">Tipo</label>
+                <select class="form-select" name="tipo">
+                <option value="mensagem">Mensagem</option>
+                <option value="ligacao">Ligação</option>
+                <option value="email">E-mail</option>
+                <option value="reuniao">Reunião</option>
+                <option value="outro">Outro</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Agendado para</label>
+                <input class="form-control" type="datetime-local" name="agendado_para" required>
+                <div class="form-text">Escolha data e hora.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Notas</label>
+                <textarea class="form-control" name="notas" rows="3"></textarea>
+            </div>
+            </form>
+
+            <div id="followupFormError" class="text-danger small d-none"></div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btnSalvarFollowup">Salvar</button>
+        </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="{% static 'oportunidades/js/followup_modal.js' %}"></script>
+{% endblock %}

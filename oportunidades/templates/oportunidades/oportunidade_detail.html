@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- CABEÇALHO DA OPORTUNIDADE -->
+<div class="mb-4">
+    <h2 class="mb-1">
+        Oportunidade #{{ oportunidade.pk }}
+        {% if oportunidade.contato.empresa %}
+        – {{ oportunidade.contato.empresa }}
+        {% endif %}
+    </h2>
+
+    <div class="text-muted">
+        Contato: {{ oportunidade.contato.nome }} |
+        Responsável: {{ oportunidade.responsavel }} |
+        Valor estimado: R$ {{ oportunidade.valor_estimado }}
+    </div>
+
+    <div class="mt-2 d-flex gap-2">
+        <span class="badge bg-secondary">{{ oportunidade.get_stage_display }}</span>
+        <span class="badge bg-light text-dark">{{ oportunidade.get_status_display }}</span>
+    </div>
+</div>
+
+<!-- AÇÕES -->
+<div class="mb-4 d-flex gap-2">
+    <a href="{% url 'oportunidade_update' oportunidade.pk %}" class="btn btn-outline-secondary btn-sm">
+        Editar
+    </a>
+
+    <a href="{% url 'oportunidade_move_stage' oportunidade.pk %}" class="btn btn-outline-primary btn-sm">
+        Mover etapa
+    </a>
+
+    {% if oportunidade.stage == 'ganho' %}
+        <form method="post" action="{% url 'oportunidade_converter' oportunidade.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-success btn-sm">
+            Converter em Cliente
+        </button>
+        </form>
+    {% endif %}
+</div>
+
+<!-- ABAS -->
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {% if aba == 'geral' %}active{% endif %}"
+        href="{% url 'oportunidade_detail' oportunidade.pk %}">
+        Visão Geral
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link {% if aba == 'followups' %}active{% endif %}"
+        href="{% url 'oportunidade_followups' oportunidade.pk %}">
+        Follow-ups
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link {% if aba == 'interacoes' %}active{% endif %}"
+        href="{% url 'oportunidade_interacoes' oportunidade.pk %}">
+        Interações
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link {% if aba == 'historico' %}active{% endif %}"
+        href="{% url 'oportunidade_historico' oportunidade.pk %}">
+        Histórico
+        </a>
+    </li>
+</ul>
+
+<!-- CONTEÚDO DA ABA -->
+<div class="card">
+    <div class="card-body">
+        {% block aba_conteudo %}{% endblock %}
+    </div>
+</div>
+
+{% endblock %}

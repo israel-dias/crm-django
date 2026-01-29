@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>{% if object %}Editar Contato{% else %}Novo Contato{% endif %}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Salvar</button>
+</form>
+
+<p><a href="{% url 'contato_list' %}">Voltar</a></p>
+
+{% endblock %}

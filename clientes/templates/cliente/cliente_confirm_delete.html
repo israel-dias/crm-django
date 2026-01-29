@@ -1,0 +1,33 @@
+<!--Função:
+
+confirmação de exclusão
+segurança-->
+{% extends 'base.html' %}
+
+{% block title %}Excluir Interação{% endblock %}
+
+{% block content %}
+
+<h2>Excluir Interação</h2>
+
+<p>
+    Tem certeza que deseja excluir esta interação?
+</p>
+
+<p class="text-muted">
+    {{ object.get_tipo_display }} — {{ object.descricao }}
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-danger">
+        Confirmar exclusão
+    </button>
+
+    <a href="{% url 'cliente_detail' object.cliente.pk %}" class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>
+
+{% endblock %}
