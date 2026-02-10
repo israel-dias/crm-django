@@ -1,0 +1,45 @@
+{% with current=request.resolver_match.url_name %}
+
+<li class="nav-item">
+    <a class="nav-link {% if current == 'home' %}active{% endif %}"
+       href="{% url 'home' %}">
+        Home
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link {% if current == 'oportunidade_funnel' %}active{% endif %}"
+       href="{% url 'oportunidade_funnel' %}">
+        Funil
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link {% if current == 'oportunidade_list' or current == 'oportunidade_detail' or current == 'oportunidade_create' or current == 'oportunidade_update' %}active{% endif %}"
+       href="{% url 'oportunidade_list' %}">
+        Oportunidades
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link {% if current == 'contato_list' or current == 'contato_detail' or current == 'contato_create' or current == 'contato_update' or current == 'contato_delete' %}active{% endif %}"
+       href="{% url 'contato_list' %}">
+        Contatos
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link {% if current == 'cliente_list' or current == 'cliente_detail' or current == 'cliente_create' or current == 'cliente_update' or current == 'cliente_delete' %}active{% endif %}"
+       href="{% url 'cliente_list' %}">
+        Clientes
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link {% if current == 'followup_hoje' %}active{% endif %}"
+       href="{% url 'followup_hoje' %}">
+        Agenda
+    </a>
+</li>
+
+{% endwith %}

@@ -15,70 +15,86 @@ blocos reutilizáveis-->
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body data-oportunidade-id="{% if oportunidade %}{{ oportunidade.pk }}{% endif %}">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container-fluid">
+            <!-- CRM deve ir para a HOME -->
             <a class="navbar-brand" href="{% url 'home' %}">CRM</a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
+                <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                {% with current=request.resolver_match.url_name %}
-                <li class="nav-item">
-                    <a class="nav-link {% if current == 'home' %}active{% endif %}"
+                <ul class="navbar-nav me-auto">
+                    {% with current=request.resolver_match.url_name %}
+
+                    <!-- HOME -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if current == 'home' %}active{% endif %}"
+                           href="{% url 'home' %}">
+                            Home
+                        </a>
+                    </li>
+
+                    <!-- FUNIL -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if current == 'oportunidade_funnel' %}active{% endif %}"
                         href="{% url 'oportunidade_funnel' %}">
                         Funil
                     </a>
-                </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {% if current == 'oportunidade_list' or current == 'oportunidade_detail' or current == 'oportunidade_update' or current == 'oportunidade_create' %}active{% endif %}"
-                        href="{% url 'oportunidade_list' %}">
-                        Oportunidades
-                    </a>
-                </li>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {% if current == 'contato_list' or current == 'contato_detail' or current == 'contato_update' or current == 'contato_create' %}active{% endif %}"
-                        href="{% url 'contato_list' %}">
-                        Contatos
-                    </a>
-                </li>
+                    <!-- OPORTUNIDADES -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if current in 'oportunidade_list oportunidade_detail oportunidade_update oportunidade_create oportunidade_mover_etapa oportunidade_converter oportunidade_followups oportunidade_interacoes oportunidade_historico'.split %}active{% endif %}"
+                           href="{% url 'oportunidade_list' %}">
+                            Oportunidades
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {% if current == 'cliente_list' or current == 'cliente_detail' or current == 'cliente_update' or current == 'cliente_delete' or current == 'cliente_create' %}active{% endif %}"
-                        href="{% url 'cliente_list' %}">
-                        Clientes
-                    </a>
-                </li>
+                    <!-- CONTATOS -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if current in 'contato_list contato_detail contato_update contato_create contato_delete'.split %}active{% endif %}"
+                           href="{% url 'contato_list' %}">
+                            Contatos
+                        </a>
+                    </li>
 
-                <li class="nav-item">
-                    <a class="nav-link {% if current == 'followup_hoje' %}active{% endif %}"
-                        href="{% url 'followup_hoje' %}">
-                        Agenda
-                    </a>
-                </li>
-                {% endwith %}
+                    <!-- CLIENTES -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if current in 'cliente_list cliente_detail cliente_update cliente_delete cliente_create'.split %}active{% endif %}"
+                           href="{% url 'cliente_list' %}">
+                            Clientes
+                        </a>
+                    </li>
 
-            </ul>
+                    <!-- AGENDA -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if current == 'followup_hoje' %}active{% endif %}"
+                           href="{% url 'followup_hoje' %}">
+                            Agenda
+                        </a>
+                    </li>
 
-            <span class="navbar-text text-white me-3">
-                {{ request.user }}
-            </span>
+                    {% endwith %}
+                </ul>
 
-            <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">Sair</a>
+                <span class="navbar-text text-white me-3">
+                    {{ request.user }}
+                </span>
+
+                <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">Sair</a>
             </div>
         </div>
     </nav>
 
     <div class="container mt-4">
-        {% block content %}
-        {% endblock %}
+        {% block content %}{% endblock %}
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

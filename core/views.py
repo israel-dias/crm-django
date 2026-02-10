@@ -1,10 +1,9 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import TemplateView
 from django.utils import timezone
+from datetime import timedelta
 
 from oportunidades.models import Oportunidade, FollowUp
-from contatos.models import Contato
-from clientes.models import Cliente
 
 
 class HomeView(LoginRequiredMixin, TemplateView):
@@ -13,55 +12,46 @@ class HomeView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        agora = timezone.localtime(timezone.now())
+        user = self.request.user
+        hoje = timezone.localdate()
+        agora = timezone.now()
+        proximos_7_dias = hoje + timedelta(days=7)
 
-        # início do mês
-        inicio_mes = agora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        # -----------------------------
+        # OPORTUNIDADES (métricas)
+        # -----------------------------
+        qs_op = Oportunidade.objects.filter(usuario=user)
 
-        # hoje
-        inicio_hoje = agora.replace(hour=0, minute=0, second=0, microsecond=0)
-        fim_hoje = agora.replace(hour=23, minute=59, second=59, microsecond=999999)
+        context["total_oportunidades"] = qs_op.count()
 
-        # Base: usuário comum vê só o que é dele; staff vê tudo
-        oportunidades_qs = Oportunidade.objects.select_related("contato", "responsavel")
-        followups_qs = FollowUp.objects.select_related("oportunidade", "responsavel", "oportunidade__contato")
-        contatos_qs = Contato.objects.all()
-        clientes_qs = Cliente.objects.all()
+        # Ajuste os nomes abaixo conforme o seu model (status/etapa)
+        # Se você usa "status" com choices tipo: aberta/ganha/perdida, isso já funciona.
+        context["oportunidades_abertas"] = qs_op.filter(status="aberta").count()
+        context["oportunidades_ganhas"] = qs_op.filter(status="ganha").count()
+        context["oportunidades_perdidas"] = qs_op.filter(status="perdida").count()
 
-        #Filtrar por usuário
-        if not self.request.user.is_staff:
-            oportunidades_qs = oportunidades_qs.filter(responsavel=self.request.user)
-            followups_qs = followups_qs.filter(responsavel=self.request.user)
-            contatos_qs = contatos_qs.filter(owner=self.request.user)
-            # clientes_qs: depende da sua regra. Por enquanto, mostra todos.
-            # Se quiser filtrar por usuário criador, dá pra ajustar depois.
+        context["oportunidades_recentes"] = qs_op.order_by("-criado_em")[:5]
 
-        # MÉTRICAS PRINCIPAIS
-        context["total_contatos"] = contatos_qs.count()
-        context["total_clientes"] = clientes_qs.count()
+        # -----------------------------
+        # FOLLOW-UPS (agenda)
+        # -----------------------------
+        qs_fu = FollowUp.objects.filter(oportunidade__usuario=user)
 
-        context["oportunidades_abertas"] = oportunidades_qs.filter(status="aberta").count()
-        context["ganhos_mes"] = oportunidades_qs.filter(stage="ganho", fechado_em__gte=inicio_mes).count()
-        context["perdidos_mes"] = oportunidades_qs.filter(stage="perdido", fechado_em__gte=inicio_mes).count()
+        # Hoje (qualquer followup cuja data seja hoje)
+        context["followups_hoje"] = qs_fu.filter(agendado_para__date=hoje).order_by("agendado_para")[:8]
+        context["qtd_followups_hoje"] = qs_fu.filter(agendado_para__date=hoje).count()
 
-        # Follow-ups
-        context["followups_atrasados"] = followups_qs.filter(
-            status="pendente",
-            agendado_para__lt=inicio_hoje
-        ).count()
-
-        context["followups_hoje"] = followups_qs.filter(
-            status="pendente",
-            agendado_para__range=(inicio_hoje, fim_hoje)
-        ).count()
-
-        # ÚLTIMAS OPORTUNIDADES (para lista rápida)
-        context["ultimas_oportunidades"] = oportunidades_qs.order_by("-atualizado_em")[:8]
-
-        # PRÓXIMOS FOLLOW-UPS (inclui atrasados e hoje)
-        context["proximos_followups"] = followups_qs.filter(
+        # Atrasados: agendado no passado e ainda pendente
+        context["qtd_followups_atrasados"] = qs_fu.filter(
+            agendado_para__lt=agora,
             status="pendente"
-        ).order_by("agendado_para")[:8]
+        ).count()
+
+        # Próximos 7 dias (pendentes)
+        context["qtd_followups_7dias"] = qs_fu.filter(
+            agendado_para__date__gt=hoje,
+            agendado_para__date__lte=proximos_7_dias,
+            status="pendente"
+        ).count()
 
         return context
-
